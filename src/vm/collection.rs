@@ -58,6 +58,14 @@ pub trait Collection<VM: VMBinding> {
     ///     Currently `Worker` is the only kind of thread which mmtk-core will create.
     fn spawn_gc_thread(tls: VMThread, ctx: GCThreadContext<VM>);
 
+    /// Execute one admitted GC work packet on its worker thread. A binding may
+    /// observe the occupied interval here. It must invoke `work` exactly once,
+    /// synchronously on the calling thread. Polling and waiting are outside this
+    /// boundary; the default implementation adds no observation overhead.
+    fn gc_worker_do_work<F: FnOnce()>(_tls: VMWorkerThread, work: F) {
+        work();
+    }
+
     /// Inform the VM of an out-of-memory error. The binding should hook into the VM's error
     /// routine for OOM. Note that there are two different categories of OOM:
     ///  * Critical OOM: This is the case where the OS is unable to mmap or acquire more memory.
